@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3eb">
+  <meta name="description" content="对照真实知乎观点，调整自己的条件，看看哪些经验适合你。">
+  <link rel="canonical" href="https://codeaikai.github.io/duizhaoshi/">
+  <title>对照室 · 观点决策工作台</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">跳到决策工作台</a>
+  <header class="topbar">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="对照室首页">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i></span><span>对照室<small> COUNTERPOINT</small></span>
+      </a>
+      <nav class="top-nav" aria-label="主导航">
+        <a class="nav-link active" href="#workspace">工作台</a>
+        <button class="nav-link" id="method-open" type="button" aria-haspopup="dialog">使用方法</button>
+        <button class="search-open" id="search-open" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="5.8"/><path d="m15.2 15.2 4 4"/></svg>探索新问题</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="frame" id="top">
+    <section class="hero" aria-labelledby="topic-title">
+      <div class="hero-content">
+        <p class="overline"><span class="tiny-mark" aria-hidden="true">✳</span> 知乎观点 · 决策工作台</p>
+        <h1 id="topic-title" tabindex="-1"></h1>
+        <p id="topic-description" class="hero-description"></p>
+        <div class="hero-actions">
+          <button class="trial-open" id="trial-open" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14m-14 10h14M10 4v6m4 4v6"/><circle cx="10" cy="7" r="2.5" fill="currentColor"/><circle cx="14" cy="17" r="2.5" fill="currentColor"/></svg>试改一项</button>
+          <nav class="topics" id="topics" aria-label="切换议题"></nav>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true"></div>
+    </section>
+
+    <section class="workspace" id="workspace" aria-label="决策工作台">
+      <aside class="conditions panel" aria-labelledby="conditions-title">
+        <div class="section-heading"><span class="line-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14M9 3v6m6 0v6m-5 0v6"/></svg></span><h2 id="conditions-title">我的条件</h2></div>
+        <p class="condition-intro">选出与你最相近的情况。</p>
+        <div id="conditions"></div>
+        <div class="condition-bottom"><button id="reset" class="quiet-button" type="button">恢复默认</button><button id="preset" class="quiet-button preset" type="button" hidden>试试另一种情况</button></div>
+        <a class="mobile-feedback" id="mobile-feedback" href="#verdict-title" hidden></a>
+      </aside>
+
+      <div class="main-column">
+        <section class="verdict" aria-labelledby="verdict-title">
+          <div class="verdict-head"><p class="overline"><span aria-hidden="true">✦</span> 当前条件下</p><button id="ai-button" class="ai-button" type="button" aria-controls="ai-panel" aria-expanded="false"><span aria-hidden="true">✧</span> <span id="ai-action">查看 AI 解读</span></button></div>
+          <h2 id="verdict-title" tabindex="-1"></h2>
+          <p class="verdict-text" id="verdict-summary"></p>
+          <div class="inline-citations" id="verdict-citations" role="group" aria-label="结论引用"></div>
+          <div class="next-step" id="next-step"></div>
+          <button class="change-review" id="commute-open" type="button" aria-haspopup="dialog" hidden>比较一周的通勤时间</button>
+          <details class="boundary" id="boundary"><summary>这个建议在哪些情况下不适用？</summary><p id="caution"></p></details>
+          <div id="change" class="change" hidden><div id="change-text" role="status"></div><button id="change-review" class="change-review" type="button" aria-haspopup="dialog">并排看这次变化</button></div>
+        </section>
+
+        <section id="ai-panel" class="panel ai-panel" aria-labelledby="ai-title" hidden>
+          <div class="section-heading"><span class="line-icon ai-icon" aria-hidden="true">✧</span><h2 id="ai-title" tabindex="-1">AI 解读</h2><span class="pill" id="ai-mode"></span></div>
+          <div id="ai-body" aria-live="polite"></div>
+        </section>
+
+        <section class="evidence" aria-labelledby="evidence-title">
+          <div class="evidence-heading">
+            <div><div class="section-heading"><span class="line-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h13v12H7zM4 8v12h13M10 9h7m-7 4h5"/></svg></span><h2 id="evidence-title">观点对照</h2></div><p id="source-count" class="source-count"></p></div>
+            <button class="compare-open" id="compare-open" type="button" aria-haspopup="dialog"><span id="compare-action">对照这组分歧</span><span id="compare-count" hidden>0/2</span></button>
+          </div>
+          <div class="cards" id="sources"></div>
+        </section>
+      </div>
+    </section>
+
+    <section class="search-results" id="search-results" aria-labelledby="search-result-title" hidden>
+      <div class="result-heading"><div><p class="overline">知乎实时搜索</p><h2 id="search-result-title" tabindex="-1"></h2></div><button class="quiet-button" id="search-clear" type="button">返回示例工作台</button></div>
+      <div class="panel live-result" id="live-result"></div>
+      <div class="cards live-cards" id="live-sources"></div>
+    </section>
+
+    <footer class="footer"><span>对照室 <b>·</b> COUNTERPOINT</span><span>观点归作者所有 · 部分知乎原文可能需要登录</span></footer>
+  </main>
+
+  <dialog id="method" aria-labelledby="method-title">
+    <div class="dialog-head"><h2 id="method-title">把观点放回语境</h2><form method="dialog"><button class="close" aria-label="关闭使用方法">×</button></form></div>
+    <ol class="method-list">
+      <li><strong>选你的条件</strong><p>工作台会即时更新结论、行动建议和重点证据。</p></li>
+      <li><strong>并排看分歧</strong><p>打开推荐对照，或自己选择两条观点。每张卡片都标出适用边界，并可打开原文。</p></li>
+      <li><strong>试改一项</strong><p>对照改变前后的建议、行动和引用，再决定是否应用。也可以复制对照摘要，保留原文和两个情景链接。</p></li>
+    </ol>
+  </dialog>
+  <dialog id="compare" class="wide-dialog" aria-labelledby="compare-title">
+    <div class="dialog-head"><div><p class="overline">同题异见</p><h2 id="compare-title">两条观点，放在一起看</h2></div><form method="dialog"><button class="close" aria-label="关闭对照">×</button></form></div>
+    <div class="compare-body" role="region" aria-label="观点与适用范围" tabindex="0">
+      <div class="compare-cards" id="compare-cards"></div><p class="compare-note" id="compare-note"></p>
+    </div>
+  </dialog>
+  <dialog id="trial" class="trial-dialog" aria-labelledby="trial-title">
+    <div class="dialog-head"><div><p class="overline trial-kicker">条件实验</p><h2 id="trial-title">只改一项，<wbr>建议会变吗？</h2></div><form method="dialog"><button class="close" aria-label="关闭条件实验">×</button></form></div>
+    <div class="trial-body" id="trial-body" role="region" aria-label="条件与对照结果" tabindex="0">
+      <div id="trial-options" class="trial-options" role="group" aria-label="选择一项新条件"></div>
+      <div id="trial-results"></div>
+      <label class="trial-copy-fallback" id="trial-copy-fallback" hidden>对照摘要<textarea readonly id="trial-copy-text" rows="5"></textarea></label>
+    </div>
+    <div class="trial-footer">
+      <button class="primary-button" id="trial-apply" type="button">应用这组条件</button>
+      <button class="compare-open" id="trial-copy" type="button">复制对照摘要</button>
+      <span id="trial-copy-status" class="trial-copy-status" role="status"></span>
+    </div>
+  </dialog>
+  <dialog id="commute" class="trial-dialog" aria-labelledby="commute-title">
+    <div class="dialog-head"><div><p class="overline trial-kicker">湾区实习</p><h2 id="commute-title">一周有多少时间在路上？</h2></div><form method="dialog"><button class="close" aria-label="关闭通勤时间比较">×</button></form></div>
+    <p class="commute-intro">填入你实测的门到门用时，包含步行、候车和换乘。这里只比较通勤时间。</p>
+    <form id="commute-form" class="commute-form">
+      <label>每周到岗天数<input name="days" type="number" inputmode="numeric" min="1" max="7" step="1" required></label>
+      <label>从广州往返工位（分钟/天）<input name="commuteMinutes" type="number" inputmode="numeric" min="0" max="1440" step="1" required></label>
+      <label>从短住处往返工位（分钟/天）<input name="localMinutes" type="number" inputmode="numeric" min="0" max="1440" step="1" required></label>
+      <label>短住时往返广州（分钟/周）<input name="returnMinutes" type="number" inputmode="numeric" min="0" max="10080" step="1" required></label>
+    </form>
+    <div class="commute-controls"><button class="compare-open" id="commute-example" type="button">试一组示例</button><button class="quiet-button" id="commute-clear" type="button">清空数据</button><span id="commute-sample-status" role="status"></span></div>
+    <p id="commute-data-status" class="commute-intro" role="status"></p>
+    <section id="commute-output" class="commute-output" aria-label="两种方案用时" hidden>
+      <div data-plan="commute"><p>从广州往返 <strong></strong></p><div class="commute-track" aria-hidden="true"><div class="commute-bar"></div></div></div>
+      <div data-plan="stay"><p>工作日短住 <strong></strong></p><div class="commute-track" aria-hidden="true"><div class="commute-bar"></div></div></div>
+      <p id="commute-summary" role="status"></p>
+    </section>
+    <p class="commute-footer">短住费用、课表和晚间接驳也会影响选择。<a class="source-link" href="https://kyfw.12306.cn/otn/view/queryPublicIndex.html" target="_blank" rel="noopener noreferrer">查当日车次</a></p>
+  </dialog>
+  <dialog id="search" aria-labelledby="search-title">
+    <div class="dialog-head"><h2 id="search-title">探索新问题</h2><form method="dialog"><button class="close" aria-label="关闭搜索">×</button></form></div>
+    <p id="search-description">查找精选议题，或到知乎浏览相关讨论。</p>
+    <form id="search-form">
+      <label for="query">你在犹豫什么？</label><input id="query" type="search" maxlength="120" required autofocus placeholder="例如：科研、平板、广深通勤" autocomplete="off">
+      <button type="submit" class="primary-button" id="search-submit">查找议题</button>
+      <div id="search-feedback" role="status"></div>
+    </form>
+  </dialog>
+  <noscript><p class="no-script">请开启 JavaScript 来使用对照室。</p></noscript>
+</body>
+</html>
