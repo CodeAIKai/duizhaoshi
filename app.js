@@ -39,10 +39,11 @@ function scenarioFromAddress() {
     const option = parameters.get(id);
     if (options.some((entry) => entry.id === option)) selection[id] = option;
   }
-  return { topic, selection };
+  return { topic, selection, trialOption: parameters.get('trial') || undefined };
 }
 
 function scenarioAddress(topic, selection, url) {
+  url.searchParams.delete('trial');
   for (const topic of CASES) for (const { id } of topic.conditions) url.searchParams.delete(id);
   const changed = scenarioChanges(topic, topic.defaultConditions, selection);
   if (topic === CASES[0] && !changed.length) url.searchParams.delete('case');
@@ -451,6 +452,14 @@ function drawTrial() {
   }
   const results = node('div', 'trial-outcomes');
   results.append(trialOutcome('改变前', earlier, false), trialOutcome('改变后', revised, true));
+  const actions = [];
+  if (current.id === 'bay-commute') {
+    const calculator = node('button', 'compare-open trial-commute', '用我的通勤时间试算');
+    calculator.type = 'button';
+    calculator.setAttribute('aria-haspopup', 'dialog');
+    calculator.addEventListener('click', openCommute);
+    actions.push(calculator);
+  }
   const sources = node('div', 'trial-sources');
   if (added.length) sources.append(trialEvidence('新增引用', added, 'evidence-added', changed.map(({ to }) => to)));
   if (retired.length) sources.append(trialEvidence('移出本次建议', retired, 'evidence-retired', changed.map(({ from }) => from)));
@@ -458,23 +467,26 @@ function drawTrial() {
   const boundary = node('p', 'trial-boundary');
   boundary.append(node('strong', '', '还要核实'), node('span', '', revised.caution));
   const explanation = trialExplanation(current, before, after, earlier, revised, delta);
-  byId('trial-results').replaceChildren(status, impacts, results, sources, explanation, boundary);
+  byId('trial-results').replaceChildren(status, impacts, results, ...actions, sources, explanation, boundary);
   byId('trial-copy-status').textContent = '';
   byId('trial-copy-fallback').hidden = true;
 }
 
-function openTrial(review) {
+function openTrial(review, targetOption) {
   const alternatives = review ? [] : singleConditionAlternatives(current, conditions);
-  if (!review && !alternatives.length) return;
-  trial = review ? { ...lastScenarioChange, alternatives } : { before: conditions, after: alternatives[0].selection, alternatives };
+  const chosen = targetOption ? alternatives.find(({ change }) => change.to.id === targetOption) : alternatives[0];
+  if (review ? !lastScenarioChange : !chosen) return false;
+  trial = review ? { ...lastScenarioChange, alternatives } : { before: conditions, after: chosen.selection, alternatives };
   const [titleStart, titleEnd] = review ? ['建议、行动和引用', '怎么变了？'] : ['只改一项，', '建议会变吗？'];
   byId('trial-title').replaceChildren(titleStart, node('wbr'), titleEnd);
   byId('trial-apply').hidden = review;
   drawTrial();
   const dialog = byId('trial');
+  if (targetOption) byId('trial-open').focus({ preventScroll: true });
   dialog.showModal();
   dialog.scrollTop = 0;
   byId('trial-body').scrollTop = 0;
+  return true;
 }
 
 async function copyTrial() {
@@ -489,9 +501,11 @@ async function copyTrial() {
     const { originalTitle, title, url } = current.sources.find((entry) => entry.id === id);
     return label + '依据：' + (originalTitle || title) + ' ' + url;
   }));
-  const address = (selection) => {
+  const address = (selection, targetOption) => {
     const base = location.protocol === 'file:' ? document.querySelector('link[rel="canonical"]').href : location.origin + location.pathname;
-    return scenarioAddress(current, selection, new URL(base)).href;
+    const url = scenarioAddress(current, selection, new URL(base));
+    if (targetOption) url.searchParams.set('trial', targetOption);
+    return url.href;
   };
   const message = [
     '对照室 · ' + current.title,
@@ -502,6 +516,7 @@ async function copyTrial() {
     '下一步：' + revised.nextStep,
     '还要核实：' + revised.caution,
     ...links,
+    ...(changed.length === 1 ? ['打开本次对照：' + address(before, changed[0].to.id)] : []),
     '复现改变前：' + address(before),
     '复现改变后：' + address(after),
   ].join('\n');
@@ -544,6 +559,10 @@ function openCompare() {
   dialog.showModal();
   dialog.scrollTop = 0;
   dialog.querySelector('.compare-body').scrollTop = 0;
+}
+
+function openCommute() {
+  byId('commute').showModal();
 }
 
 async function requestAnalysis(body, signal) {
@@ -765,7 +784,7 @@ byId('trial-apply').addEventListener('click', () => {
   byId('verdict-title').scrollIntoView({ block: 'nearest' });
 });
 byId('trial-copy').addEventListener('click', copyTrial);
-byId('commute-open').addEventListener('click', () => byId('commute').showModal());
+byId('commute-open').addEventListener('click', openCommute);
 connectCommuteCalculator(byId('commute'));
 byId('compare-open').addEventListener('click', openCompare);
 byId('ai-button').addEventListener('click', openReport);
@@ -805,5 +824,6 @@ window.addEventListener('popstate', () => {
   }
 });
 const initial = scenarioFromAddress();
-selectTopic(initial.topic, initial.selection);
+selectTopic(initial.topic, initial.selection, { syncAddress: !initial.trialOption });
+if (initial.trialOption && !openTrial(false, initial.trialOption)) saveScenarioAddress();
 checkCapabilities();

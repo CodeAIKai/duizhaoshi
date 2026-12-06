@@ -222,6 +222,7 @@ html:has(#trial:modal, #compare:modal) { overflow: hidden; }
 .trial-outcomes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
 .trial-outcome { border: 1px solid #dfded1; padding: .65rem .74rem; border-radius: 10px; background: #f6f4eb; }
 .trial-outcome.current-outcome { background: #e9eee3; border-color: #c9d8c4; }
+.trial-commute { margin-top: .55rem; min-height: 40px; }
 .trial-label { color: #596858; font-weight: 740; font-size: .78rem; }
 .trial-outcome h3 { font-family: var(--display); color: #294a3b; line-height: 1.45; font-size: 1.04rem; margin: .12rem 0 .28rem; }
 .trial-next { font-size: .86rem; color: #4d5a4b; }
@@ -266,6 +267,12 @@ html:has(#trial:modal, #compare:modal) { overflow: hidden; }
 .commute-bar { height: 100%; width: var(--travel-share, 0%); background: #98654c; border-radius: inherit; }
 [data-plan="stay"] .commute-bar { background: #477557; }
 #commute-summary { color: #335945; font-weight: 720; }
+.commute-boundary { margin-top: .65rem; padding: .6rem .8rem; border: 1px solid #d7ddcf; border-radius: 9px; color: var(--green); }
+.commute-boundary h3 { font-size: .9rem; }
+.commute-boundary ul { margin: .25rem 0 0; padding: 0; list-style: none; }
+.commute-boundary li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .08rem .65rem; padding-block: .22rem; color: #465a49; font-size: .85rem; }
+.commute-boundary li + li { border-top: 1px solid #e6e8de; }
+.commute-boundary strong { color: var(--green); }
 .commute-footer { margin-top: .74rem; }
 #search-form { display: grid; gap: .5rem; margin-top: 1rem; }
 #search-form label { font-weight: 750; font-size: .94rem; }
@@ -352,6 +359,14 @@ html:has(#trial:modal, #compare:modal) { overflow: hidden; }
 @media (max-width: 375px) {
   .hero-actions { align-items: start; flex-direction: column; }
   .topics { border-inline-start: 0; padding-inline-start: 0; }
+}
+@media (max-width: 390px) and (max-height: 640px) {
+  .trial-body { padding-block: .65rem; }
+  .trial-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .trial-option { padding-inline: .4rem; line-height: 1.4; overflow-wrap: anywhere; }
+  #trial-results { margin-top: .6rem; }
+  .trial-impacts { margin-block: .25rem .45rem; }
+  .trial-outcome h3 { line-height: 1.31; }
 }
 @media (min-width: 480px) and (max-width: 640px) and (max-height: 460px) {
   .hero { min-height: 0; }

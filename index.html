@@ -90,7 +90,7 @@
     <ol class="method-list">
       <li><strong>选你的条件</strong><p>工作台会即时更新结论、行动建议和重点证据。</p></li>
       <li><strong>并排看分歧</strong><p>打开推荐对照，或自己选择两条观点。每张卡片都标出适用边界，并可打开原文。</p></li>
-      <li><strong>试改一项</strong><p>对照改变前后的建议、行动和引用，再决定是否应用。也可以复制对照摘要，保留原文和两个情景链接。</p></li>
+      <li><strong>试改一项</strong><p>对照改变前后的建议、行动和引用，再决定是否应用。单项对照的摘要附有直达链接和引用原文。</p></li>
     </ol>
   </dialog>
   <dialog id="compare" class="wide-dialog" aria-labelledby="compare-title">
@@ -127,6 +127,10 @@
       <div data-plan="commute"><p>从广州往返 <strong></strong></p><div class="commute-track" aria-hidden="true"><div class="commute-bar"></div></div></div>
       <div data-plan="stay"><p>工作日短住 <strong></strong></p><div class="commute-track" aria-hidden="true"><div class="commute-bar"></div></div></div>
       <p id="commute-summary" role="status"></p>
+    </section>
+    <section class="commute-boundary" id="commute-boundary" aria-labelledby="commute-boundary-title" hidden>
+      <h3 id="commute-boundary-title">只变到岗天数，哪种方案更省时？</h3>
+      <ul></ul>
     </section>
     <p class="commute-footer">短住费用、课表和晚间接驳也会影响选择。<a class="source-link" href="https://kyfw.12306.cn/otn/view/queryPublicIndex.html" target="_blank" rel="noopener noreferrer">查当日车次</a></p>
   </dialog>
