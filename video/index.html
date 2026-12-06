@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f3eb">
+  <meta name="description" content="对照室实机演示，比较条件变化前后的建议、行动与引用。">
+  <title>对照室 · 实机演示</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <style>
+    .header-inner { min-height: 64px; }
+    .video-page { max-width: 980px; margin-bottom: 2.5rem; }
+    .video-page h1 { color: var(--green); font-family: var(--display); font-size: clamp(1.75rem, 4.3vw, 3rem); line-height: 1.25; }
+    .video-page p { color: var(--muted); margin: .38rem 0 1.15rem; }
+    .video-page video { display: block; aspect-ratio: 3 / 2; width: 100%; border: 1px solid var(--line); border-radius: 14px; background: #162c23; }
+    .demo-link { display: inline-flex; min-height: 44px; align-items: center; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="header-inner">
+      <a class="brand" href="../" aria-label="对照室首页">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i></span><span>对照室<small> COUNTERPOINT</small></span>
+      </a>
+      <a class="demo-link" href="../">体验作品</a>
+    </div>
+  </header>
+  <main class="frame video-page">
+    <h1>对照室实机演示</h1>
+    <p>看一项条件如何改变科研建议，再试算广深通勤的一周用时。</p>
+    <video controls playsinline preload="metadata" poster="../media/cover.jpg" aria-label="对照室实机演示视频">
+      <source src="../media/duizhaoshi-demo.mp4" type="video/mp4">
+      <a href="../media/duizhaoshi-demo.mp4">打开 MP4 视频</a>
+    </video>
+  </main>
+</body>
+</html>
