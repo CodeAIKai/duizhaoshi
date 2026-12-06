@@ -17,6 +17,25 @@ export function fixedConditionLabels(topic, before, after) {
     options.find((option) => option.id === after[id]).label);
 }
 
+export function explainTrial(topic, earlier, revised, changes) {
+  const active = topic.conditions.flatMap(({ options }) => options.filter(({ id }) => revised.when.includes(id)));
+  const labels = (options) => options.map(({ label }) => '「' + label + '」').join('、');
+  if (earlier === revised) {
+    return active.length ? '当前仍按' + labels(active) + '给出建议。' : '当前仍采用默认建议。';
+  }
+
+  const lost = changes.map(({ from }) => from).filter(({ id }) => earlier.when.includes(id));
+  const previous = lost.length ? '原规则需要' + labels(lost) + '，调整后已不满足。' : '';
+  if (!active.length) return previous + '当前回到默认建议。';
+
+  const entered = active.filter(({ id }) => changes.some(({ to }) => to.id === id));
+  if (!entered.length) return previous + '当前按仍成立的' + labels(active) + '给出建议。';
+
+  const kept = active.filter((option) => !entered.includes(option));
+  const supporting = kept.length ? '与仍成立的' + labels(kept) + '一起' : '';
+  return previous + '改为' + labels(entered) + '后，' + supporting + '满足' + (lost.length ? '新规则。' : '更优先的规则。');
+}
+
 export function evidenceChanges(beforeRoute, afterRoute) {
   return {
     added: afterRoute.sourceIds.filter((id) => !beforeRoute.sourceIds.includes(id)),

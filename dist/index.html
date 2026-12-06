@@ -41,9 +41,13 @@
     </section>
 
     <section class="workspace" id="workspace" aria-label="决策工作台">
+      <details class="impact-overview panel" id="impact-overview" hidden>
+        <summary class="impact-overview-summary"><strong>哪些条件会改变建议？</strong><span class="impact-count"></span></summary>
+        <ul class="impact-cards" role="list"></ul>
+      </details>
       <aside class="conditions panel" aria-labelledby="conditions-title">
         <div class="section-heading"><span class="line-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h14M9 3v6m6 0v6m-5 0v6"/></svg></span><h2 id="conditions-title">我的条件</h2></div>
-        <p class="condition-intro">选出与你最相近的情况。</p>
+        <p class="condition-intro">选出与你最相近的情况。<button class="quiet-button condition-verify" id="uncertainty-open" type="button" aria-haspopup="dialog">有条件还没确定？</button></p>
         <div id="conditions"></div>
         <div class="condition-bottom"><button id="reset" class="quiet-button" type="button">恢复默认</button><button id="preset" class="quiet-button preset" type="button" hidden>试试另一种情况</button></div>
         <a class="mobile-feedback" id="mobile-feedback" href="#verdict-title" hidden></a>
@@ -133,6 +137,14 @@
       <ul></ul>
     </section>
     <p class="commute-footer">短住费用、课表和晚间接驳也会影响选择。<a class="source-link" href="https://kyfw.12306.cn/otn/view/queryPublicIndex.html" target="_blank" rel="noopener noreferrer">查当日车次</a></p>
+  </dialog>
+  <dialog id="uncertainty" class="uncertainty-dialog" aria-labelledby="uncertainty-title">
+    <div class="dialog-head"><h2 id="uncertainty-title">先核实哪个条件？</h2><form method="dialog"><button class="close" aria-label="关闭条件核实">×</button></form></div>
+    <div class="uncertainty-body" role="region" aria-label="待核实的条件与建议" tabindex="0">
+      <p class="uncertainty-intro" id="uncertainty-intro">勾选还没把握的条件。其余条件沿用工作台上的选择。</p>
+      <div class="uncertainty-fields" id="uncertainty-fields" role="group" aria-label="待核实的条件" aria-describedby="uncertainty-intro"></div>
+      <div class="uncertainty-result" id="uncertainty-result" aria-live="polite"></div>
+    </div>
   </dialog>
   <dialog id="search" aria-labelledby="search-title">
     <div class="dialog-head"><h2 id="search-title">探索新问题</h2><form method="dialog"><button class="close" aria-label="关闭搜索">×</button></form></div>

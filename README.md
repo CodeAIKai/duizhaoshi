@@ -7,6 +7,7 @@
 - [课业变紧，建议随之改变](https://codeaikai.github.io/duizhaoshi/?trial=busy)
 - [课业压力保持，带教变动后建议仍成立](https://codeaikai.github.io/duizhaoshi/?case=lab&time=busy&trial=unclear)
 - [湾区到岗频率对照与时间试算](https://codeaikai.github.io/duizhaoshi/?case=bay-commute&trial=weekday-onsite)
+- [课表和带教都没确定，先核实哪项](https://codeaikai.github.io/duizhaoshi/?check=time,mentor)
 
 ## 运行
 
