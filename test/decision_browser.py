@@ -66,6 +66,26 @@ with sync_playwright() as playwright:
     assert 'zhihu.com' in clipboard and '改变前依据' in clipboard and '改变后依据' in clipboard
     assert '保持不变：有人带，有入门任务' in clipboard
     assert clipboard.count('复现改变') == 2
+    replay_address = next(line.removeprefix('打开本次对照：') for line in clipboard.splitlines()
+                          if line.startswith('打开本次对照：'))
+    replay = context.new_page()
+    replay.goto(replay_address, wait_until='domcontentloaded')
+    expect(opened_trial(replay).locator('.trial-outcome h3')).to_have_text([LAB_START, LAB_BUSY])
+    expect(opened_trial(replay).locator('.evidence-added a')).to_have_count(2)
+    expect(replay.locator('#verdict-title')).to_have_text(LAB_START)
+    replay.keyboard.press('Escape')
+    expect(replay.locator('#trial-open')).to_be_focused()
+    assert replay.url == replay_address
+    replay.goto(start_url + '?case=lab&time=busy&trial=unclear', wait_until='domcontentloaded')
+    expect(opened_trial(replay).locator('.trial-status')).to_have_text('建议保持')
+    expect(opened_trial(replay).locator('.trial-outcome h3')).to_have_text([LAB_BUSY, LAB_BUSY])
+    expect(opened_trial(replay).locator('.evidence-retained .trial-reference')).to_have_count(2)
+    opened_trial(replay).get_by_role('button', name='应用这组条件').click()
+    assert 'trial=' not in replay.url and 'mentor=unclear' in replay.url
+    replay.goto(start_url + '?case=tablet&trial=busy', wait_until='domcontentloaded')
+    expect(opened_trial(replay)).not_to_be_visible()
+    assert 'trial=' not in replay.url
+    replay.close()
 
     trial.get_by_role('button', name='应用这组条件').click()
     expect(page.locator('#verdict-title')).to_have_text(LAB_BUSY)
@@ -101,8 +121,8 @@ with sync_playwright() as playwright:
     for link in trial.locator('.evidence-added a').all():
         assert link.get_attribute('href').startswith('https://www.zhihu.com/en/answer/')
     page.screenshot(path=OUTPUT / '第3版-湾区案例.png', animations='disabled')
-    page.keyboard.press('Escape')
-    page.get_by_role('button', name='比较一周的通勤时间').click()
+    trial_calculator = trial.get_by_role('button', name='用我的通勤时间试算')
+    trial_calculator.click()
     commute = page.get_by_role('dialog', name='一周有多少时间在路上？')
     expect(commute.locator('#commute-output')).not_to_be_visible()
     commute.get_by_role('button', name='试一组示例').click()
@@ -113,6 +133,10 @@ with sync_playwright() as playwright:
     page.screenshot(path=OUTPUT / '第3版-通勤比较.png', animations='disabled')
     commute.get_by_role('button', name='清空数据').click()
     expect(commute.locator('#commute-output')).not_to_be_visible()
+    page.keyboard.press('Escape')
+    expect(trial_calculator).to_be_focused()
+    page.keyboard.press('Escape')
+    expect(trigger).to_be_focused()
     assert not errors, errors
 
     mobile = browser.new_page(viewport={'width': 390, 'height': 844}, is_mobile=True, has_touch=True, device_scale_factor=1)
@@ -141,6 +165,10 @@ with sync_playwright() as playwright:
     expect(close).to_be_in_viewport()
     close.tap()
     expect(compact.locator('#trial')).not_to_be_visible()
+    compact.goto(start_url + '?case=bay-commute&trial=weekday-onsite', wait_until='networkidle')
+    compact.evaluate('document.fonts.ready')
+    for title in opened_trial(compact).locator('.trial-outcome h3').all():
+        expect(title).to_be_in_viewport(ratio=1)
 
     mobile.evaluate('''() => {
       Object.defineProperty(navigator, 'clipboard', {
@@ -172,6 +200,7 @@ print(json.dumps({
     'changed_route_has_added_and_retired_evidence': True,
     'resistant_route_keeps_citations': True,
     'share_copies_original_sources_and_both_scenarios': True,
+    'single_link_replays_changed_and_unchanged_advice': True,
     'bay_area_case': True,
     'commute_time_comparison_and_reset': True,
     'mobile_first_view_trigger': True,

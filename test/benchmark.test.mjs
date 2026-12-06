@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createAnalysisService, validateReport } from '../analysis.mjs';
 import { CASES } from '../dist/cases.js';
-import { weeklyTravel } from '../dist/commute.js';
+import { weeklyTravel, weeklyTravelRanges } from '../dist/commute.js';
 import { evidenceChanges, routeFor, scenarioChanges, singleConditionAlternatives } from '../dist/decision.js';
 import { SAVED_REPORTS } from '../dist/saved-reports.js';
 
@@ -325,4 +325,27 @@ test('the weekly commute comparison counts the return leg once and handles ties 
     { days: 2.5 }, { days: '2' }, { returnMinutes: NaN }]) {
     assert.equal(weeklyTravel({ days: 1, ...minutes, ...invalid }), null);
   }
+});
+
+test('commute ranges group consecutive days, preserve exact ties and exclude impossible weeks', () => {
+  assert.deepEqual(weeklyTravelRanges({ commuteMinutes: 150, localMinutes: 35, returnMinutes: 175 }), [
+    { start: 1, end: 1, outcome: -1 },
+    { start: 2, end: 7, outcome: 1 },
+  ]);
+  assert.deepEqual(weeklyTravelRanges({ commuteMinutes: 90, localMinutes: 30, returnMinutes: 120 }), [
+    { start: 1, end: 1, outcome: -1 },
+    { start: 2, end: 2, outcome: 0 },
+    { start: 3, end: 7, outcome: 1 },
+  ]);
+  for (const [commuteMinutes, outcome] of [[30, -1], [60, 0], [90, 1]]) {
+    assert.deepEqual(weeklyTravelRanges({ commuteMinutes, localMinutes: 60, returnMinutes: 0 }), [
+      { start: 1, end: 7, outcome },
+    ]);
+  }
+  assert.deepEqual(weeklyTravelRanges({ commuteMinutes: 150, localMinutes: 1440, returnMinutes: 1000 }), [
+    { start: 1, end: 6, outcome: -1 },
+    { start: 7, end: 7, outcome: 'invalid' },
+  ]);
+  assert.equal(weeklyTravelRanges({ commuteMinutes: NaN, localMinutes: 35, returnMinutes: 175 }), null);
+  assert.equal(weeklyTravelRanges({ commuteMinutes: 150, localMinutes: 1, returnMinutes: 10080 }), null);
 });

@@ -4,6 +4,10 @@
 
 [在线体验对照室](https://codeaikai.github.io/duizhaoshi/)
 
+- [课业变紧，建议随之改变](https://codeaikai.github.io/duizhaoshi/?trial=busy)
+- [课业压力保持，带教变动后建议仍成立](https://codeaikai.github.io/duizhaoshi/?case=lab&time=busy&trial=unclear)
+- [湾区到岗频率对照与时间试算](https://codeaikai.github.io/duizhaoshi/?case=bay-commute&trial=weekday-onsite)
+
 ## 运行
 
 需要 Node.js 20 或更新版本。在项目目录运行以下命令即可打开完整内置工作台。
