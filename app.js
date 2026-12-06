@@ -1,6 +1,8 @@
 import { CASES } from './cases.js';
-import { evidenceChanges, fixedConditionLabels, routeFor, scenarioChanges, singleConditionAlternatives } from './decision.js';
+import { evidenceChanges, explainTrial, fixedConditionLabels, routeFor, scenarioChanges, singleConditionAlternatives } from './decision.js';
 import { connectCommuteCalculator } from './commute.js';
+import { drawImpactOverview } from './overview.js';
+import { connectUncertainty } from './uncertainty.js';
 
 const byId = (id) => document.getElementById(id);
 const stanceLabel = {
@@ -34,16 +36,19 @@ function scenarioFromAddress() {
   const matched = CASES.find(({ id }) => id === requested);
   const topic = matched || CASES[0];
   const selection = { ...topic.defaultConditions };
-  if (requested && !matched) return { topic, selection };
+  if (requested && !matched) return { topic, selection, unknown: [] };
   for (const { id, options } of topic.conditions) {
     const option = parameters.get(id);
     if (options.some((entry) => entry.id === option)) selection[id] = option;
   }
-  return { topic, selection, trialOption: parameters.get('trial') || undefined };
+  const marked = parameters.get('check')?.split(',') || [];
+  const unknown = topic.conditions.map(({ id }) => id).filter((id) => marked.includes(id));
+  return { topic, selection, trialOption: parameters.get('trial') || undefined, unknown };
 }
 
 function scenarioAddress(topic, selection, url) {
   url.searchParams.delete('trial');
+  url.searchParams.delete('check');
   for (const topic of CASES) for (const { id } of topic.conditions) url.searchParams.delete(id);
   const changed = scenarioChanges(topic, topic.defaultConditions, selection);
   if (topic === CASES[0] && !changed.length) url.searchParams.delete('case');
@@ -121,6 +126,7 @@ function drawConditions() {
 function drawVerdict(previous, oldSelection) {
   const route = routeFor(current, conditions);
   activeResult = route;
+  drawImpactOverview(byId('impact-overview'), current, conditions, (targetOption) => openTrial(false, targetOption));
   byId('verdict-title').textContent = route.title;
   byId('verdict-summary').textContent = route.summary;
   byId('verdict-citations').replaceChildren(...citationLinks(route.sourceIds, current.sources, 'source-'));
@@ -444,12 +450,7 @@ function drawTrial() {
     impacts.append(fixed);
   }
   const status = node('p', 'trial-status' + (earlier === revised ? ' unchanged' : ''), earlier === revised ? '建议保持' : '建议变化');
-  const activeConditions = current.conditions.flatMap(({ options }) => options.filter(({ id }) => revised.when.includes(id)));
-  if (activeConditions.length) {
-    const reasons = activeConditions.map(({ label }) => '「' + label + '」').join('与');
-    const explanation = earlier === revised ? reasons + '仍成立，继续作为这条建议的依据。' : '本次建议根据' + reasons + '作出调整。';
-    impacts.append(node('p', 'trial-reason', explanation));
-  }
+  impacts.append(node('p', 'trial-reason', explainTrial(current, earlier, revised, changed)));
   const results = node('div', 'trial-outcomes');
   results.append(trialOutcome('改变前', earlier, false), trialOutcome('改变后', revised, true));
   const actions = [];
@@ -472,7 +473,7 @@ function drawTrial() {
   byId('trial-copy-fallback').hidden = true;
 }
 
-function openTrial(review, targetOption) {
+function openTrial(review, targetOption, returnFocus) {
   const alternatives = review ? [] : singleConditionAlternatives(current, conditions);
   const chosen = targetOption ? alternatives.find(({ change }) => change.to.id === targetOption) : alternatives[0];
   if (review ? !lastScenarioChange : !chosen) return false;
@@ -482,7 +483,7 @@ function openTrial(review, targetOption) {
   byId('trial-apply').hidden = review;
   drawTrial();
   const dialog = byId('trial');
-  if (targetOption) byId('trial-open').focus({ preventScroll: true });
+  if (returnFocus) returnFocus.focus({ preventScroll: true });
   dialog.showModal();
   dialog.scrollTop = 0;
   byId('trial-body').scrollTop = 0;
@@ -770,7 +771,7 @@ async function submitSearch(event) {
 
 byId('reset').addEventListener('click', () => updateConditions({ ...current.defaultConditions }));
 byId('mobile-feedback').addEventListener('click', () => byId('verdict-title').focus({ preventScroll: true }));
-for (const body of document.querySelectorAll('.trial-body, .compare-body')) {
+for (const body of document.querySelectorAll('.trial-body, .compare-body, .uncertainty-body')) {
   body.addEventListener('focusin', ({ currentTarget, target }) => {
     if (target !== currentTarget && target.matches(':focus-visible')) target.scrollIntoView({ block: 'nearest' });
   });
@@ -786,6 +787,8 @@ byId('trial-apply').addEventListener('click', () => {
 byId('trial-copy').addEventListener('click', copyTrial);
 byId('commute-open').addEventListener('click', openCommute);
 connectCommuteCalculator(byId('commute'));
+const openUncertainty = connectUncertainty(byId('uncertainty'));
+byId('uncertainty-open').addEventListener('click', () => openUncertainty(current, conditions));
 byId('compare-open').addEventListener('click', openCompare);
 byId('ai-button').addEventListener('click', openReport);
 byId('method-open').addEventListener('click', () => byId('method').showModal());
@@ -824,6 +827,11 @@ window.addEventListener('popstate', () => {
   }
 });
 const initial = scenarioFromAddress();
-selectTopic(initial.topic, initial.selection, { syncAddress: !initial.trialOption });
-if (initial.trialOption && !openTrial(false, initial.trialOption)) saveScenarioAddress();
+selectTopic(initial.topic, initial.selection, { syncAddress: !initial.trialOption && !initial.unknown.length });
+if (initial.trialOption) {
+  if (!openTrial(false, initial.trialOption, byId('trial-open'))) saveScenarioAddress();
+} else if (initial.unknown.length) {
+  byId('uncertainty-open').focus({ preventScroll: true });
+  openUncertainty(current, conditions, initial.unknown);
+}
 checkCapabilities();
